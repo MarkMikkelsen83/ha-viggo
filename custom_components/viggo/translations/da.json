@@ -1,0 +1,81 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Viggo",
+        "description": "Skriv skolens Viggo-adresse (fx minskole eller minskole.viggo.dk) og dit forældre-login.",
+        "data": {
+          "school": "Skoleadresse",
+          "username": "E-mail / brugernavn",
+          "password": "Adgangskode"
+        }
+      },
+      "code": {
+        "title": "Bekræftelseskode",
+        "description": "Viggo har sendt en kode til din e-mail. Indtast den her (gyldig i 15 minutter).",
+        "data": {
+          "code": "Kode"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log ind på Viggo igen",
+        "description": "Viggo kræver nyt login for {username}.",
+        "data": {
+          "password": "Adgangskode"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Forkert login, eller Viggo afviste det.",
+      "invalid_code": "Koden blev ikke godkendt.",
+      "cannot_connect": "Kunne ikke forbinde til Viggo.",
+      "invalid_school": "Ugyldig skoleadresse."
+    },
+    "abort": {
+      "already_configured": "Dette login er allerede sat op.",
+      "reauth_successful": "Logget ind igen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "today": {
+        "name": "Skema i dag"
+      },
+      "next_day": {
+        "name": "Næste skoledag"
+      },
+      "off_time": {
+        "name": "Fri i dag"
+      },
+      "messages": {
+        "name": "Ulæste beskeder"
+      },
+      "homework_week": {
+        "name": "Lektier denne uge"
+      },
+      "homework_next_week": {
+        "name": "Lektier næste uge"
+      },
+      "now": {
+        "name": "Fag nu"
+      },
+      "last_week": {
+        "name": "Lektier sidste uge"
+      },
+      "absence": {
+        "name": "Fravær"
+      },
+      "room": {
+        "name": "Klasse-forum"
+      },
+      "board": {
+        "name": "Opslagstavle"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Skema"
+      }
+    }
+  }
+}

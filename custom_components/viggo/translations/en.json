@@ -1,0 +1,81 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Viggo",
+        "description": "Enter the school's Viggo address (e.g. myschool or myschool.viggo.dk) and your parent login.",
+        "data": {
+          "school": "School address",
+          "username": "E-mail / username",
+          "password": "Password"
+        }
+      },
+      "code": {
+        "title": "Verification code",
+        "description": "Viggo sent a code to your e-mail. Enter it here (valid for 15 minutes).",
+        "data": {
+          "code": "Code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to Viggo again",
+        "description": "Viggo requires a new login for {username}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong login or rejected by Viggo.",
+      "invalid_code": "The code was not accepted.",
+      "cannot_connect": "Could not connect to Viggo.",
+      "invalid_school": "Invalid school address."
+    },
+    "abort": {
+      "already_configured": "This login is already configured.",
+      "reauth_successful": "Logged in again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "today": {
+        "name": "Schedule today"
+      },
+      "next_day": {
+        "name": "Next school day"
+      },
+      "off_time": {
+        "name": "Off today"
+      },
+      "messages": {
+        "name": "Unread messages"
+      },
+      "homework_week": {
+        "name": "Homework this week"
+      },
+      "homework_next_week": {
+        "name": "Homework next week"
+      },
+      "now": {
+        "name": "Subject now"
+      },
+      "last_week": {
+        "name": "Homework last week"
+      },
+      "absence": {
+        "name": "Absence"
+      },
+      "room": {
+        "name": "Class forum"
+      },
+      "board": {
+        "name": "Class board"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Schedule"
+      }
+    }
+  }
+}
