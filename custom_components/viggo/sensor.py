@@ -267,16 +267,15 @@ class ViggoAbsence(ViggoEntity, SensorEntity):
     def extra_state_attributes(self):
         def fmt(d):
             return d.strftime("%d-%m-%Y %H:%M")
-        return {
-            "fordeling": self.child.absence_summary,
-            "seneste": [{
-                "fra": fmt(a.start), "til": fmt(a.end),
-                "dato": a.start.date().isoformat(),
-                "aarsag": a.reason, "type": a.kind,
-                **({"time": a.lesson} if a.lesson else {}),
-                "registreret_af": a.registered_by,
-            } for a in self.child.absences[:10]],
-        }
+
+        def row(a):
+            return {"fra": fmt(a.start), "til": fmt(a.end), "dato": a.start.date().isoformat(),
+                    "aarsag": a.reason, "type": a.kind, "varighed": a.duration,
+                    **({"time": a.lesson} if a.lesson else {}),
+                    "registreret_af": a.registered_by}
+
+        alle = [row(a) for a in self.child.absences]
+        return {"fordeling": self.child.absence_summary, "seneste": alle[:10], "alle": alle}
 
 
 class ViggoBoard(ViggoEntity, SensorEntity):

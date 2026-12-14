@@ -56,6 +56,15 @@ def _text(fragment: str) -> str:
     return t.strip()
 
 
+def _varighed(txt: str) -> str:
+    """'1 Dage og 16 Timer 0  minutter' → '1 d 16 t'."""
+    n = [int(x) for x in re.findall(r"\d+", txt)]
+    if len(n) != 3:
+        return txt
+    parts = [f"{n[0]} d" if n[0] else "", f"{n[1]} t" if n[1] else "", f"{n[2]} min" if n[2] else ""]
+    return " ".join(p for p in parts if p) or "0 min"
+
+
 @dataclass
 class Lesson:
     id: str
@@ -101,6 +110,7 @@ class Absence:
     kind: str
     lesson: str
     registered_by: str
+    duration: str = ""
 
 
 @dataclass
@@ -323,10 +333,12 @@ class ViggoClient:
                 kind = re.search(r"<strong>(.*?)</strong>", li, re.S)
                 em = re.search(r"<em>(.*?)</em>", li, re.S)
                 reg = re.search(r"<hr\s*/?>\s*(.*?)</div>", li, re.S)
+                dur = re.search(r'class="hint">\s*(\d+ Dage og \d+ Timer \d+\s+minutter)', li)
                 out.append(Absence(start=st, end=en, reason=reason,
                                    kind=_text(kind.group(1)) if kind else "",
                                    lesson=_text(em.group(1)) if em else "",
-                                   registered_by=_text(reg.group(1)) if reg else ""))
+                                   registered_by=_text(reg.group(1)) if reg else "",
+                                   duration=_varighed(dur.group(1)) if dur else ""))
         out.sort(key=lambda a: a.start, reverse=True)
         summary: dict[str, int] = {}
         for a in out:
