@@ -8,12 +8,14 @@ from typing import Any
 import aiohttp
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
+from homeassistant.core import callback
 
 from . import make_client
 from .api import ViggoAuthError, ViggoError, ViggoTwoFactorRequired, school_host
-from .const import CONF_CODE, CONF_FINGERPRINT, CONF_SCHOOL, DOMAIN
+from .const import (CONF_CODE, CONF_FINGERPRINT, CONF_SCHOOL, DOMAIN, OPT_ABSENCE, OPT_INTERVAL,
+                    OPT_ROOMS, UPDATE_MINUTES)
 
 
 class ViggoConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -22,6 +24,11 @@ class ViggoConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
         self._client = None
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(entry: ConfigEntry) -> OptionsFlow:
+        return ViggoOptionsFlow()
 
     async def _try_login(self) -> str | None:
         """Returnerer fejl-nøgle, 'code' hvis der skal kode til, eller None ved succes."""
@@ -93,9 +100,14 @@ class ViggoConfigFlow(ConfigFlow, domain=DOMAIN):
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Viggo vil have en ny kode (eller adgangskoden er ændret).
+
+        Tryk 'Send' → der logges ind med den gemte adgangskode, og Viggo mailer en kode.
+        Udfyld kun adgangskode-feltet, hvis den er blevet ændret."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            self._data[CONF_PASSWORD] = user_input[CONF_PASSWORD]
+            if user_input.get(CONF_PASSWORD):
+                self._data[CONF_PASSWORD] = user_input[CONF_PASSWORD]
             res = await self._try_login()
             if res == "code":
                 return await self.async_step_code()
@@ -104,5 +116,18 @@ class ViggoConfigFlow(ConfigFlow, domain=DOMAIN):
             errors["base"] = res
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}), errors=errors,
+            data_schema=vol.Schema({vol.Optional(CONF_PASSWORD): str}), errors=errors,
             description_placeholders={"username": self._data.get(CONF_USERNAME, "")})
+
+
+class ViggoOptionsFlow(OptionsFlow):
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        o = self.config_entry.options
+        return self.async_show_form(step_id="init", data_schema=vol.Schema({
+            vol.Required(OPT_INTERVAL, default=o.get(OPT_INTERVAL, UPDATE_MINUTES)):
+                vol.All(vol.Coerce(int), vol.Range(min=5, max=240)),
+            vol.Required(OPT_ABSENCE, default=o.get(OPT_ABSENCE, True)): bool,
+            vol.Required(OPT_ROOMS, default=o.get(OPT_ROOMS, True)): bool,
+        }))

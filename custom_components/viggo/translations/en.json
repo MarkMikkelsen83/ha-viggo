@@ -18,10 +18,10 @@
         }
       },
       "reauth_confirm": {
-        "title": "Log in to Viggo again",
-        "description": "Viggo requires a new login for {username}.",
+        "title": "Viggo needs a new code",
+        "description": "Viggo asks for a new verification code for {username}. Press **Submit** – Viggo e-mails you a code to enter in the next step. Only fill in the password if you changed it.",
         "data": {
-          "password": "Password"
+          "password": "New password (optional)"
         }
       }
     },
@@ -70,11 +70,60 @@
       },
       "board": {
         "name": "Class board"
+      },
+      "birthday": {
+        "name": "Birthday in class"
+      },
+      "events": {
+        "name": "Events"
       }
     },
     "calendar": {
       "schedule": {
         "name": "Schedule"
+      }
+    },
+    "event": {
+      "child_news": {
+        "name": "School news",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ny_lektie": "New homework",
+              "nyt_opslag": "New board post",
+              "ny_traad": "New forum thread",
+              "nyt_fravaer": "New absence"
+            }
+          }
+        }
+      },
+      "account_news": {
+        "name": "Viggo news",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ny_besked": "New message",
+              "ny_begivenhed": "New event"
+            }
+          }
+        }
+      }
+    },
+    "todo": {
+      "homework": {
+        "name": "Homework"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Viggo options",
+        "data": {
+          "update_minutes": "Update every (minutes)",
+          "fetch_absence": "Fetch absence",
+          "fetch_rooms": "Fetch class rooms (board and forum)"
+        }
       }
     }
   }

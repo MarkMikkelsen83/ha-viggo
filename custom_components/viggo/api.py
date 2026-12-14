@@ -140,6 +140,15 @@ class Room:
 
 
 @dataclass
+class Event:
+    id: str
+    title: str
+    start: datetime | None
+    end: datetime | None
+    text: str = ""
+
+
+@dataclass
 class Child:
     id: str
     name: str
@@ -149,6 +158,8 @@ class Child:
     absences: list[Absence] = field(default_factory=list)
     absence_summary: dict[str, int] = field(default_factory=dict)
     room: Room | None = None
+    classmates: dict[str, str] = field(default_factory=dict)   # bruger-id → navn
+    class_name: str = ""
 
     @property
     def grade(self) -> str:
@@ -187,6 +198,11 @@ class ViggoClient:
         async with self._s.post(self.base + path, data=data, headers=h) as r:
             r.raise_for_status()
             return str(r.url), await r.text()
+
+    async def _put(self, path: str) -> int:
+        h = {**HEADERS, "X-Requested-With": "XMLHttpRequest", "Referer": self.base + "/Basic/HomeworkAndAssignment"}
+        async with self._s.put(self.base + path, headers=h, allow_redirects=False) as r:
+            return r.status
 
     # ---------- login ----------
     async def login(self) -> None:
@@ -296,6 +312,63 @@ class ViggoClient:
                         text=_text(body.group(1)) if body else "",
                         done=bool(done and done.group(1) == "on")))
         return out
+
+    async def set_homework_done(self, homework_id: str, done: bool) -> None:
+        """Markér en lektie som gennemført (eller ikke) i Viggo – samme kald som knappen på siden."""
+        path = f"/Basic/HomeworkAndAssignment/SaveStatusChange/{homework_id}?status={'1' if done else '0'}"
+        status = await self._put(path)
+        if status in (301, 302, 401, 403):
+            await self.login()
+            status = await self._put(path)
+        if status >= 300:
+            raise ViggoError(f"Viggo afviste ændringen ({status})")
+
+    async def class_members(self, event_id: str, grade: str) -> tuple[str, dict[str, str]]:
+        """Klassen (gruppen) på en time og dens elever: (gruppenavn, {bruger-id: navn})."""
+        page = await self._page(f"/Shared/Events/Details/{event_id}?ajax=1")
+        best = ("", {})
+        for g in re.finditer(r'<li>\s*<i class="flaticon-group"></i>\s*<div><strong>(.*?)</strong>.*?<ol[^>]*>(.*?)</ol>', page, re.S):
+            name = _text(g.group(1))
+            members = {}
+            for li in g.group(2).split("<li>")[1:]:
+                uid = re.search(r"/users/(\d+)/", li)
+                nm = re.search(r'<p class="hinted">(.*?)</p>', li, re.S)
+                if uid and nm:
+                    members[uid.group(1)] = re.sub(r"\s+", " ", _text(nm.group(1)))
+            is_class = bool(grade) and re.search(rf"(?<!\d){grade}\.?\s*kl", name)
+            if is_class or len(members) > len(best[1]):
+                best = (name, members)
+                if is_class:
+                    break
+        return best
+
+    async def home_widget(self) -> tuple[list[Event], list[tuple[str, str]]]:
+        """Forsidens 'Dine begivenheder' + dagens fødselsdage [(bruger-id, navn)]."""
+        page = await self._page("/Calendar/Event/HomeWidget?show=40")
+        events: list[Event] = []
+        ul = re.search(r'<ul class="list-events[^"]*">(.*?)</ul>', page, re.S)
+        for li in (ul.group(1) if ul else "").split("<li")[1:]:
+            if 'class="empty"' in li[:40]:
+                continue
+            eid = re.search(r"Events/Details/(?:\?id=)?(\d+)", li)
+            title = re.search(r"<strong>(.*?)</strong>", li, re.S) or re.search(r"<a[^>]*>(.*?)</a>", li, re.S)
+            tm = re.search(r'(\d+)\. (\w+) (\d{4}) (\d\d):(\d\d)(?: - (\d+)\. (\w+) (\d{4}) (\d\d):(\d\d))?', li)
+            st = en = None
+            if tm:
+                g = tm.groups()
+                try:
+                    st = datetime(int(g[2]), MONTHS[g[1][:3].lower()], int(g[0]), int(g[3]), int(g[4]))
+                    if g[5]:
+                        en = datetime(int(g[7]), MONTHS[g[6][:3].lower()], int(g[5]), int(g[8]), int(g[9]))
+                except (KeyError, ValueError):
+                    pass
+            events.append(Event(id=eid.group(1) if eid else "", title=_text(title.group(1)) if title else _text(li)[:80],
+                                start=st, end=en, text=_text(li)[:500]))
+        bdays = []
+        bl = re.search(r'<ul class="list-birthdays[^"]*">(.*?)</ul>', page, re.S)
+        for m in re.finditer(r'Users/Details/(\d+)"[^>]*>(.*?)</a>', bl.group(1) if bl else "", re.S):
+            bdays.append((m.group(1), re.sub(r"\s+", " ", _text(m.group(2)))))
+        return events, bdays
 
     async def teachers(self, event_id: str) -> list[str]:
         """Lærer(e) på en time: 'Brugere'-listen på detaljesiden."""

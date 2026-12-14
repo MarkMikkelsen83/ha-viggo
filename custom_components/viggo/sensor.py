@@ -33,12 +33,13 @@ def _lesson_dict(l) -> dict:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEntitiesCallback) -> None:
     coord = entry.runtime_data
-    ents: list[SensorEntity] = [ViggoMessages(coord)]
+    ents: list[SensorEntity] = [ViggoMessages(coord), ViggoEvents(coord)]
     for cid in coord.data.children:
         ents += [ViggoNow(coord, cid), ViggoToday(coord, cid), ViggoTomorrow(coord, cid),
                  ViggoOffTime(coord, cid), ViggoHomeworkWeek(coord, cid, 0),
                  ViggoHomeworkWeek(coord, cid, 1), ViggoLastWeek(coord, cid),
-                 ViggoAbsence(coord, cid), ViggoRoom(coord, cid), ViggoBoard(coord, cid)]
+                 ViggoAbsence(coord, cid), ViggoRoom(coord, cid), ViggoBoard(coord, cid),
+                 ViggoBirthday(coord, cid)]
     add(ents)
 
 
@@ -347,3 +348,50 @@ class ViggoMessages(ViggoEntity, SensorEntity):
             "beskeder": [{"id": m.id, "fra": m.sender, "emne": m.subject, "uddrag": m.preview,
                           "modtaget": m.received, "ulaest": m.unread} for m in ms[:10]],
         }
+
+
+class ViggoBirthday(ViggoEntity, SensorEntity):
+    """Klassekammerater med fødselsdag i dag (Viggos fødselsdagsliste ∩ barnets klasse)."""
+    _attr_translation_key = "birthday"
+    _attr_icon = "mdi:cake-variant"
+
+    def __init__(self, coord, cid):
+        super().__init__(coord, cid, "birthday")
+
+    def _names(self):
+        cm = self.child.classmates
+        return [n for uid, n in self.coordinator.data.birthdays if uid in cm or uid == self.child_id]
+
+    @property
+    def native_value(self):
+        n = self._names()
+        return ", ".join(n) if n else "Ingen"
+
+    @property
+    def extra_state_attributes(self):
+        n = self._names()
+        return {"navne": n, "antal": len(n), "klasse": self.child.class_name,
+                "antal_i_klassen": len(self.child.classmates)}
+
+
+class ViggoEvents(ViggoEntity, SensorEntity):
+    """Kommende begivenheder fra forsiden ('Dine begivenheder')."""
+    _attr_translation_key = "events"
+    _attr_icon = "mdi:calendar-star"
+    _attr_native_unit_of_measurement = "begivenheder"
+
+    def __init__(self, coord):
+        super().__init__(coord, None, "events")
+
+    @property
+    def native_value(self):
+        return len(self.coordinator.data.events)
+
+    @property
+    def extra_state_attributes(self):
+        return {"begivenheder": [{
+            "titel": e.title,
+            "start": local(e.start).isoformat() if e.start else None,
+            "slut": local(e.end).isoformat() if e.end else None,
+            "tekst": e.text,
+        } for e in self.coordinator.data.events]}

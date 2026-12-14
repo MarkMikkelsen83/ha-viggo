@@ -18,10 +18,10 @@
         }
       },
       "reauth_confirm": {
-        "title": "Log ind på Viggo igen",
-        "description": "Viggo kræver nyt login for {username}.",
+        "title": "Viggo skal bruge en ny kode",
+        "description": "Viggo beder om en ny bekræftelseskode for {username}. Tryk **Send** – så sender Viggo en kode til din e-mail, som du indtaster i næste trin. Udfyld kun adgangskode, hvis du har ændret den.",
         "data": {
-          "password": "Adgangskode"
+          "password": "Ny adgangskode (valgfri)"
         }
       }
     },
@@ -70,11 +70,60 @@
       },
       "board": {
         "name": "Opslagstavle"
+      },
+      "birthday": {
+        "name": "Fødselsdag i klassen"
+      },
+      "events": {
+        "name": "Begivenheder"
       }
     },
     "calendar": {
       "schedule": {
         "name": "Skema"
+      }
+    },
+    "event": {
+      "child_news": {
+        "name": "Nyt fra skolen",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ny_lektie": "Ny lektie",
+              "nyt_opslag": "Nyt opslag",
+              "ny_traad": "Ny forumtråd",
+              "nyt_fravaer": "Nyt fravær"
+            }
+          }
+        }
+      },
+      "account_news": {
+        "name": "Nyt i Viggo",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "ny_besked": "Ny besked",
+              "ny_begivenhed": "Ny begivenhed"
+            }
+          }
+        }
+      }
+    },
+    "todo": {
+      "homework": {
+        "name": "Lektier"
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Viggo-indstillinger",
+        "data": {
+          "update_minutes": "Opdater hvert (minutter)",
+          "fetch_absence": "Hent fravær",
+          "fetch_rooms": "Hent klasserum (opslagstavle og forum)"
+        }
       }
     }
   }
