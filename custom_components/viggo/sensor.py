@@ -62,10 +62,10 @@ def _week(child, a, b) -> dict:
             key = (l.title, l.start.date())
             if key not in seen:
                 seen.add(key)
-                aftaler.append({**d, "lokale": l.room, **({"note": l.note[:200]} if l.note else {})})
+                aftaler.append({**d, "lokale": l.room, **({"note": l.note} if l.note else {})})
         note = l.note.strip()
         if note and note != last_note and not note.lower().startswith("for undervisningsindhold"):
-            indhold.append({**d, "indhold": note[:250]})
+            indhold.append({**d, "indhold": note})
         last_note = note or last_note
     return {
         "uge": a.isocalendar()[1], "fra": a.isoformat(), "til": b.isoformat(),
@@ -297,7 +297,7 @@ class ViggoBoard(ViggoEntity, SensorEntity):
         r = self.child.room
         return {
             "rum": r.name if r else None, "klassetrin": self.child.grade,
-            "opslag": [{"fra": p.author, "dato": p.posted, "titel": p.title, "tekst": p.text[:1500]}
+            "opslag": [{"fra": p.author, "dato": p.posted, "titel": p.title, "tekst": p.text}
                        for p in (r.board[:5] if r else [])],
         }
 
